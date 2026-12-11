@@ -16,14 +16,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.9", "3.11", "3.12", "3.13", "3.14", "3.15"]
+        python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@v4
-      # 3.15 has not been released yet, so its release candidates are accepted until it has been.
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-          allow-prereleases: true
       - name: Install the gettext tools
         run: sudo apt-get install --no-install-recommends --yes gettext
       - name: Restore the analyzed repositories
@@ -45,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ["python:2.7", "python:3.5", "python:3.7"]
+        image: ["python:2.7", "python:3.5", "python:3.6", "python:3.7", "python:3.8", "python:3.9", "python:3.10"]
     steps:
       - uses: actions/checkout@v4
       # The checkout belongs to the runner while the container is root, which git 2.30 and later
@@ -71,6 +69,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: "3.15"
       - name: Run the test suite
         run: python -m unittest discover -v
