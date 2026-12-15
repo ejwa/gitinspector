@@ -1,5 +1,8 @@
 gitinspector (0.5.2)
 
+	Minor release with branch and revision support and a new complexity
+	measure per author.
+
 	* A branch can be analyzed instead of HEAD by giving it after the
 	  repository as repository:branch.
 	* The --since and --until bounds accept a revision, given as rev:REV,
@@ -14,6 +17,8 @@ gitinspector (0.5.2)
 	  authors and can no longer push the busiest author past the width.
 
 gitinspector (0.5.1)
+
+	Minor release with faster analysis and several blame fixes.
 
 	* Groovy source files are analyzed by default and get comment
 	  recognition and metrics.
