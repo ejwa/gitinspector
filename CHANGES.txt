@@ -1,3 +1,18 @@
+gitinspector (0.5.2)
+
+	* A branch can be analyzed instead of HEAD by giving it after the
+	  repository as repository:branch.
+	* The --since and --until bounds accept a revision, given as rev:REV,
+	  where REV is a commit hash, tag or branch. The commit itself is
+	  included. An unknown revision, or a --since lying after --until, is
+	  reported instead of giving an empty report.
+	* The average cognitive complexity per executable line of each author
+	  is reported with -c/--complexity and --grading.
+	* The comment markers and metric tokens of each language are read
+	  from one definition file per language.
+	* The signs of the timeline no longer depend on the order of the
+	  authors and can no longer push the busiest author past the width.
+
 gitinspector (0.5.1)
 
 	* Groovy source files are analyzed by default and get comment
