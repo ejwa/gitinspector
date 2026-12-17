@@ -1,10 +1,10 @@
-var PythonShell = require('python-shell');
+import { PythonShell } from 'python-shell';
 
-var options = {
+const options = {
     // The main python script is in the same directory as this file
-    scriptPath: __dirname,
-    
-    // Get command line arguments, skipping the default node args:
+    scriptPath: import.meta.dirname,
+
+    // Forward command line arguments, skipping the default node args:
     // arg0 == node executable, arg1 == this file
     args: process.argv.slice(2)
 };
@@ -14,16 +14,12 @@ var options = {
 process.env.PYTHONIOENCODING = 'utf8';
 
 // Start inspector
-var inspector = new PythonShell('gitinspector.py', options);
-
-// Handle stdout
-inspector.on('message', function(message) {
-    console.log(message);
-});
-
-// Let the inspector run, catching any error at the end
-inspector.end(function (err) {
-    if (err) {
-        throw err;
-    }
-});
+new PythonShell('gitinspector.py', options)
+    .on('message', (message) => {
+        console.log(message);
+    })
+    .end((err, _code, _signal) => {
+        if (err) {
+            throw err;
+        }
+    });
