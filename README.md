@@ -58,7 +58,7 @@ Below are some example outputs for a number of famous open source projects, as w
 ### Packages
 The Debian packages offered with releases of gitinspector are unofficial and very simple packages generated with [stdeb](https://github.com/astraw/stdeb). Christian Kastner is maintaining the official Debian packages. You can check the current status on the [Debian Package Tracker](https://tracker.debian.org/pkg/gitinspector).  Consequently, there are official packages for many Debian based distributions installable via *apt-get*.
 
-An [npm](https://npmjs.com) package is provided for convenience as well. To install it globally, execute `npm i -g gitinspector`.
+An [npm](https://npmjs.com) package is provided for convenience as well. Simply use `npx gitinspector` to run it. Alternatively, to make it available globally as `gitinspector`, run `npm i -g gitinspector`.
 
 ### Docker
 A *Dockerfile* is included for those who would rather not install gitinspector at all. Build the image from the root of the sources and mount the repository to analyze on */repo*:
