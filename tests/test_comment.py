@@ -33,15 +33,17 @@ def __test_extension__(commented_file, extension):
 	lines = commented.readlines()
 	commented.close()
 
-	is_inside_comment = False
-	comment_counter = 0
-	for i in lines:
-		i = i.decode("utf-8", "replace")
-		(_, is_inside_comment) = gitinspector.comment.handle_comment_block(is_inside_comment, extension, i)
-		if is_inside_comment or gitinspector.comment.is_comment(extension, i):
-			comment_counter += 1
+	return sum(__comments_of__([i.decode("utf-8", "replace") for i in lines], extension))
 
-	return comment_counter
+def __comments_of__(lines, extension):
+	state = gitinspector.comment.NOTHING
+	counted = []
+
+	for i in lines:
+		(comments, state) = gitinspector.comment.handle_comment_block(state, extension, i)
+		counted.append(comments)
+
+	return counted
 
 class TexFileTest(unittest.TestCase):
 	def test(self):
@@ -77,3 +79,45 @@ class TsvFileTest(unittest.TestCase):
 	def test(self):
 		comment_counter = __test_extension__("/resources/commented_file.tsv", "tsv")
 		self.assertEqual(comment_counter, 4)
+
+class DocstringTest(unittest.TestCase):
+	def test_every_line_of_a_docstring_is_a_comment(self):
+		lines = ["def f():", "    \"\"\"First line.", "", "    # Last line.", "    \"\"\"", "    return 1"]
+		self.assertEqual(__comments_of__(lines, "py"), [0, 1, 1, 1, 1, 0])
+
+	def test_a_docstring_can_end_on_the_line_of_its_last_word_or_be_raw(self):
+		self.assertEqual(__comments_of__(["\"\"\"One line.\"\"\"", "a = 1"], "py"), [1, 0])
+		self.assertEqual(__comments_of__(["r\"\"\"First line.", "Last \\d line.\"\"\"", "a = 1"], "py"), [1, 1, 0])
+
+	def test_any_other_string_is_code(self):
+		self.assertEqual(__comments_of__(["a = \"\"\"first", "second", "\"\"\"", "b = 1"], "py"), [0, 0, 0, 0])
+		self.assertEqual(__comments_of__(["a = \"\"\"first\"\"\"", "b = 1"], "py"), [0, 0])
+
+	def test_the_lines_of_a_string_passed_to_a_function_are_code(self):
+		lines = ["execute(", "    \"\"\"", "    SELECT 1", "    \"\"\"", ")", "a = 1"]
+		self.assertEqual(sum(__comments_of__(lines, "py")[2:]), 0)
+
+	def test_quotes_after_a_line_comment_or_in_a_string_open_nothing(self):
+		self.assertEqual(__comments_of__(["# a \"\"\" b", "a = 1"], "py"), [1, 0])
+		self.assertEqual(__comments_of__(["a = '\"\"\"'", "b = 1"], "py"), [0, 0])
+
+class CommentMarkerTest(unittest.TestCase):
+	def test_a_marker_in_a_string_opens_no_comment(self):
+		for quote in "\"'`":
+			self.assertEqual(__comments_of__(["a(" + quote + "src/*.js" + quote + ");", "b();"], "js"), [0, 0])
+
+		self.assertEqual(__comments_of__(["a(\"\\\"/*\");", "b();"], "js"), [0, 0])
+
+	def test_a_marker_after_a_line_comment_or_a_backslash_opens_no_comment(self):
+		self.assertEqual(__comments_of__(["a(); // src/*.js", "b();"], "js"), [0, 0])
+		self.assertEqual(__comments_of__(["a.replace(/\\/*$/, b);", "c();"], "js"), [0, 0])
+
+	def test_a_comment_opens_after_a_string_or_another_comment(self):
+		self.assertEqual(__comments_of__(["a(\"/*\"); /* one", "two", "*/", "b();"], "js"), [0, 1, 1, 0])
+		self.assertEqual(__comments_of__(["/* one */ /* two", "three */", "b();"], "js"), [1, 1, 0])
+
+	def test_an_apostrophe_without_a_partner_hides_no_comment(self):
+		self.assertEqual(__comments_of__(["fn a(b: &'static str) { /* one", "two */", "}"], "rs"), [0, 1, 0])
+
+	def test_a_line_is_counted_once(self):
+		self.assertEqual(__comments_of__(["/*", "// one", "/* two", "*/", "a();"], "js"), [1, 1, 1, 1, 0])

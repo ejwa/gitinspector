@@ -62,7 +62,7 @@ class BlameThread(workers.Worker):
 		self.blames = blames
 		self.filename = filename
 
-		self.is_inside_comment = False
+		self.comment_state = comment.NOTHING
 		self.author_blames = {}
 		self.revision_authors = {}
 		self.open_structures = []
@@ -97,10 +97,10 @@ class BlameThread(workers.Worker):
 
 	def __handle_blamechunk_content__(self, content):
 		stripped = content.strip()
-		(comments, self.is_inside_comment) = comment.handle_comment_block(self.is_inside_comment, self.extension, stripped)
+		(comments, self.comment_state) = comment.handle_comment_block(self.comment_state, self.extension, stripped)
 		complexity = 0
 
-		if not self.is_inside_comment and not comment.is_comment(self.extension, stripped):
+		if not comments:
 			complexity = MetricsLogic.get_line_cognitive_complexity(self.open_structures, self.extension, content)
 
 		if self.blamechunk_is_prior and interval.get_since():
