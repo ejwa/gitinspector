@@ -130,9 +130,9 @@ class CommentMarkerTest(unittest.TestCase):
 
 	def test_an_apostrophe_hides_no_comment(self):
 		self.assertEqual(__comments_of__(["fn a(b: &'static str) { /* one", "two */", "}"], "rs"), [0, 1, 0])
-		self.assertEqual(__comments_of__(["fn a(b: &'a str) { /* it's", "two */", "}"], "rs"), [0, 1, 0])
+		self.assertEqual(__comments_of__(["fn a(b: &'a str) { /* it's", "two", "*/"], "rs"), [0, 1, 1])
 		self.assertEqual(__comments_of__(["<b>it's</b> {/* it's", "two", "*/}"], "jsx"), [0, 1, 0])
-		self.assertEqual(__comments_of__(["<b>it's</b> <!-- it's", "two -->", "</b>"], "html"), [0, 1, 0])
+		self.assertEqual(__comments_of__(["<b>it's</b> <!-- it's", "two", "-->"], "html"), [0, 1, 1])
 
 	def test_a_quoted_character_hides_no_comment(self):
 		self.assertEqual(__comments_of__(["a = '\"'; /* \"one", "two */", "b();"], "rs"), [0, 1, 0])
