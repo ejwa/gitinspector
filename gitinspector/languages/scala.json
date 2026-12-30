@@ -1,4 +1,4 @@
 {
 	"extensions": ["scala"],
-	"comment": {"block": ["/*", "*/"], "line": "//"}
+	"comment": {"block": ["/*", "*/"], "line": "//", "quotes": "\""}
 }

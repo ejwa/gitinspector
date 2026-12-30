@@ -1,5 +1,5 @@
 {
 	"extensions": ["xml"],
-	"comment": {"block": ["<!--", "-->"]},
+	"comment": {"block": ["<!--", "-->"], "quotes": ""},
 	"eloc": 1000
 }

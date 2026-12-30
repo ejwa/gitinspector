@@ -93,9 +93,21 @@ class DocstringTest(unittest.TestCase):
 		self.assertEqual(__comments_of__(["a = \"\"\"first", "second", "\"\"\"", "b = 1"], "py"), [0, 0, 0, 0])
 		self.assertEqual(__comments_of__(["a = \"\"\"first\"\"\"", "b = 1"], "py"), [0, 0])
 
-	def test_the_lines_of_a_string_passed_to_a_function_are_code(self):
-		lines = ["execute(", "    \"\"\"", "    SELECT 1", "    \"\"\"", ")", "a = 1"]
-		self.assertEqual(sum(__comments_of__(lines, "py")[2:]), 0)
+	def test_the_lines_of_a_string_in_an_expression_are_code(self):
+		string = ["    \"\"\"", "    SELECT 1", "    \"\"\""]
+
+		for (before, after) in [("execute(", ")"), ("a = [", "]"), ("a = {", "}"), ("a = \\", ""), ("f(a, # b", ")")]:
+			self.assertEqual(__comments_of__([before] + string + [after, "b = 1"], "py"), [0] * 6)
+
+	def test_a_docstring_follows_a_comment_or_a_closed_expression(self):
+		for before in ["# a,", "# a (", "f(\"(\")", "a = r'''('''"]:
+			self.assertEqual(__comments_of__([before, "\"\"\"First line.", "Last line.\"\"\"", "b = 1"], "py")[1:], [1, 1, 0])
+
+	def test_a_docstring_can_have_a_prefix_and_escaped_quotes(self):
+		for prefix in ["r", "u", "U", "uR"]:
+			self.assertEqual(__comments_of__([prefix + "\"\"\"First line.", "Last line.\"\"\"", "a = 1"], "py"), [1, 1, 0])
+
+		self.assertEqual(__comments_of__(["\"\"\"First line. \\\"\"\"", "Last line.", "\"\"\"", "a = 1"], "py"), [1, 1, 1, 0])
 
 	def test_quotes_after_a_line_comment_or_in_a_string_open_nothing(self):
 		self.assertEqual(__comments_of__(["# a \"\"\" b", "a = 1"], "py"), [1, 0])
@@ -116,8 +128,20 @@ class CommentMarkerTest(unittest.TestCase):
 		self.assertEqual(__comments_of__(["a(\"/*\"); /* one", "two", "*/", "b();"], "js"), [0, 1, 1, 0])
 		self.assertEqual(__comments_of__(["/* one */ /* two", "three */", "b();"], "js"), [1, 1, 0])
 
-	def test_an_apostrophe_without_a_partner_hides_no_comment(self):
+	def test_an_apostrophe_hides_no_comment(self):
 		self.assertEqual(__comments_of__(["fn a(b: &'static str) { /* one", "two */", "}"], "rs"), [0, 1, 0])
+		self.assertEqual(__comments_of__(["fn a(b: &'a str) { /* it's", "two */", "}"], "rs"), [0, 1, 0])
+		self.assertEqual(__comments_of__(["<b>it's</b> {/* it's", "two", "*/}"], "jsx"), [0, 1, 0])
+		self.assertEqual(__comments_of__(["<b>it's</b> <!-- it's", "two -->", "</b>"], "html"), [0, 1, 0])
+
+	def test_a_quoted_character_hides_no_comment(self):
+		self.assertEqual(__comments_of__(["a = '\"'; /* \"one", "two */", "b();"], "rs"), [0, 1, 0])
+		self.assertEqual(__comments_of__(["a = '\"'; /* \"one", "two */", "b();"], "c"), [0, 1, 0])
+
+	def test_a_line_with_code_on_it_is_code(self):
+		self.assertEqual(__comments_of__(["/* one", "*/ if (a) { /* two", "three */", "}"], "js"), [1, 0, 1, 0])
+		self.assertEqual(__comments_of__(["a(); /* one */", "/* one */ a();", "/* one */ // two"], "js"), [0, 0, 1])
+		self.assertEqual(__comments_of__(["\"\"\"one\"\"\".strip()", "\"\"\"one\"\"\"  # two"], "py"), [0, 1])
 
 	def test_a_line_is_counted_once(self):
 		self.assertEqual(__comments_of__(["/*", "// one", "/* two", "*/", "a();"], "js"), [1, 1, 1, 1, 0])
