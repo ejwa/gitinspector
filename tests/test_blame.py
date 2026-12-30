@@ -108,6 +108,19 @@ class ComplexityAttributionTest(unittest.TestCase):
 		self.assertEqual(entry.comments, 2)
 		self.assertEqual(entry.get_complexity(), 0.5)
 
+	def test_docstrings_are_comments_and_globs_are_not(self):
+		self.repository.commit("documented", {"documented.py": "def f():\n    \"\"\"Do this.\n\n    if x:\n    \"\"\"\n    return 1\n",
+		                                      "globs.js": "a(\"src/*.js\");\nif (b) {\n    c();\n}\n"},
+		                       "Comment Author", "comment@example.com")
+
+		analyzed_changes = analyze_changes(self.repository)
+		result = analyze_blame(self.repository, analyzed_changes)
+		documented = result.blames[("Comment Author", "documented.py")]
+		globs = result.blames[("Comment Author", "globs.js")]
+
+		self.assertEqual((documented.lines, documented.comments, documented.complexity), (6, 4, 0))
+		self.assertEqual((globs.lines, globs.comments, globs.complexity), (4, 0, 1))
+
 class SpecialFilenameTest(unittest.TestCase):
 	def setUp(self):
 		self.repository = Repository()

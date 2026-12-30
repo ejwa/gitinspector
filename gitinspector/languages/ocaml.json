@@ -1,4 +1,4 @@
 {
 	"extensions": ["ml", "mli"],
-	"comment": {"block": ["(*", "*)"]}
+	"comment": {"block": ["(*", "*)"], "quotes": "\""}
 }

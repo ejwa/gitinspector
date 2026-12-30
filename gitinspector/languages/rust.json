@@ -1,6 +1,6 @@
 {
 	"extensions": ["rs", "rlib"],
-	"comment": {"block": ["/*", "*/"], "line": "//"},
+	"comment": {"block": ["/*", "*/"], "line": "//", "quotes": "\""},
 	"eloc": 500,
 	"cyclomatic": {
 		"branches": ["\\belse\\b", "\\bfor\\s+.*\\{", "\\bif\\s+.*\\{", "\\bwhile\\s+.*\\{", "\\bloop\\s*\\{", "=>"],

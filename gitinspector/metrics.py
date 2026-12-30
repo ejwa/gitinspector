@@ -96,13 +96,13 @@ class MetricsLogic(object):
 
 	@staticmethod
 	def get_code_lines(file_lines, extension):
-		is_inside_comment = False
+		comment_state = comment.NOTHING
 		code_lines = []
 
 		for i in file_lines:
-			(_, is_inside_comment) = comment.handle_comment_block(is_inside_comment, extension, i)
+			(comments, comment_state) = comment.handle_comment_block(comment_state, extension, i)
 
-			if not is_inside_comment and not comment.is_comment(extension, i):
+			if not comments:
 				code_lines.append(i)
 
 		return code_lines
@@ -162,7 +162,7 @@ class MetricsLogic(object):
 
 	@staticmethod
 	def get_cognitive_complexity(file_lines, extension):
-		is_inside_comment = False
+		comment_state = comment.NOTHING
 		cognitive_counter = 0
 		open_structures = []
 
@@ -170,9 +170,9 @@ class MetricsLogic(object):
 			return -1
 
 		for i in file_lines:
-			(_, is_inside_comment) = comment.handle_comment_block(is_inside_comment, extension, i)
+			(comments, comment_state) = comment.handle_comment_block(comment_state, extension, i)
 
-			if is_inside_comment or comment.is_comment(extension, i):
+			if comments:
 				continue
 
 			cognitive_counter += MetricsLogic.get_line_cognitive_complexity(open_structures, extension, i)
